@@ -33,10 +33,15 @@ COMMON_7Z_PATHS = [
 ]
 
 
+def encontrar_unrar() -> str | None:
+    return shutil.which("unrar")
+
+
 def encontrar_7zip() -> str | None:
-    encontrado = shutil.which("7z")
-    if encontrado:
-        return encontrado
+    for comando in ("7z", "7zz"):
+        encontrado = shutil.which(comando)
+        if encontrado:
+            return encontrado
 
     for path in COMMON_7Z_PATHS:
         if path.exists():
@@ -58,10 +63,17 @@ def extrair_zip(caminho_zip: Path, pasta_saida: Path) -> None:
 
 
 def extrair_rar(caminho_rar: Path, pasta_saida: Path) -> None:
+    unrar = encontrar_unrar()
+    if unrar:
+        comando = [unrar, "x", "-o+", str(caminho_rar), str(pasta_saida)]
+        resultado = subprocess.run(comando, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if resultado.returncode == 0:
+            return
+
     seven_zip = encontrar_7zip()
     if not seven_zip:
         raise RarSupportError(
-            "Nao foi encontrado suporte a RAR. Instale 7-Zip/7z no ambiente de execucao."
+            "Nao foi encontrado suporte a RAR. Instale unrar ou 7-Zip/7z no ambiente de execucao."
         )
 
     comando = [seven_zip, "x", str(caminho_rar), f"-o{str(pasta_saida)}", "-y"]

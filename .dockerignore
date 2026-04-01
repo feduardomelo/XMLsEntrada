@@ -1,0 +1,12 @@
+.git
+__pycache__
+.streamlit/secrets.toml
+tmp_cfop
+backup xml recife doces Dados v2
+Dados v2
+RECIFE DOCES Dados v2
+XMLs Entrada Compactados
+saida
+*.xlsx
+!descricao_cfop.xlsx
+*.ipynb
