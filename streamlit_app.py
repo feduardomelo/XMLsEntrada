@@ -7,7 +7,7 @@ import streamlit as st
 from streamlit_pipeline import ExtractionError, RarSupportError, executar_pipeline
 
 
-st.set_page_config(page_title="Extrator de XMLs - NFs Entrada - Damascena Consultoria Tributária", page_icon="📄", layout="wide")
+st.set_page_config(page_title="Extrator de XMLs - NFs Entrada", page_icon="📄", layout="wide")
 
 
 
@@ -18,13 +18,13 @@ def formatar_duracao(segundos: float | int | None) -> str:
     return str(timedelta(seconds=segundos))
 
 
-st.title("Extrator de XMLs - NFs Entrada")
+st.title("Extrator de XMLs - NFs Entrada  - Damascena Consultoria Tributária")
 st.caption("Envie um arquivo .zip(garanta que seja a única extensão de compactação) contendo pastas, subpastas e XMLs de notas fiscais de entrada.")
 
 with st.sidebar:
     st.markdown("### Como usar")
     st.markdown(
-        "1. Selecione um arquivo `.zip` ou .\n"
+        "1. Selecione um arquivo `.zip` .\n"
         "2. Clique em **Processar arquivo**.\n"
         "3. Acompanhe a descompactação e a leitura dos XMLs.\n"
         "4. Baixe o Excel ao final do processamento."
