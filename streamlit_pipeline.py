@@ -11,7 +11,12 @@ from typing import Callable
 
 from openpyxl import Workbook
 
-from extrair_nfe_entradas import COLUNAS_SAIDA, NUMERIC_COLUMNS, extrair_linhas_do_xml
+from extrair_nfe_entradas import (
+    COLUNAS_SAIDA,
+    NUMERIC_COLUMNS,
+    enriquecer_linha_com_cfop,
+    extrair_linhas_do_xml,
+)
 
 
 StatusCallback = Callable[[dict], None]
@@ -174,6 +179,7 @@ def processar_xmls_para_excel(
     for indice, xml_path in enumerate(xml_paths, start=1):
         linhas = extrair_linhas_do_xml(xml_path)
         for linha in linhas:
+            linha = enriquecer_linha_com_cfop(linha)
             ws.append(linha_para_excel(linha))
             linhas_geradas += 1
             if linha.get("erro_xml"):

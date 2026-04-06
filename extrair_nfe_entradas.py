@@ -13,7 +13,10 @@ from openpyxl import load_workbook
 
 
 NAMESPACE = {"nfe": "http://www.portalfiscal.inf.br/nfe"}
-CFOP_XLSX_PATH = Path(__file__).resolve().parent / "descricao_cfop.xlsx"
+CFOP_XLSX_CANDIDATES = [
+    Path(__file__).resolve().parent / "descricao_cfop.xlsx",
+    Path(__file__).resolve().parent / "Descrição CFOP.xlsx",
+]
 NUMERIC_COLUMNS = [
     "nota_valor_total",
     "nota_valor_produtos",
@@ -176,18 +179,28 @@ def classificar_entrada_saida(tp_nf: str) -> str:
 def normalizar_cfop(valor: object) -> str:
     if valor in (None, ""):
         return ""
+    if isinstance(valor, float):
+        if valor.is_integer():
+            return str(int(valor))
+        return str(valor).replace(".", "").strip()
+    if isinstance(valor, int):
+        return str(valor)
+
     texto = str(valor).strip()
     if not texto:
         return ""
+    if texto.endswith(".0") and texto[:-2].replace(".", "").isdigit():
+        texto = texto[:-2]
     return texto.replace(".", "").strip()
 
 
 @lru_cache(maxsize=1)
 def carregar_mapa_cfop() -> dict[str, str]:
-    if not CFOP_XLSX_PATH.exists():
+    caminho_cfop = next((path for path in CFOP_XLSX_CANDIDATES if path.exists()), None)
+    if caminho_cfop is None:
         return {}
 
-    wb = load_workbook(CFOP_XLSX_PATH, read_only=True, data_only=True)
+    wb = load_workbook(caminho_cfop, read_only=True, data_only=True)
     ws = wb.active
     mapa: dict[str, str] = {}
 
@@ -199,6 +212,18 @@ def carregar_mapa_cfop() -> dict[str, str]:
 
     wb.close()
     return mapa
+
+
+def obter_descricao_cfop(cfop: object) -> str:
+    codigo = normalizar_cfop(cfop)
+    if not codigo:
+        return ""
+    return carregar_mapa_cfop().get(codigo, "")
+
+
+def enriquecer_linha_com_cfop(linha: dict[str, object]) -> dict[str, object]:
+    linha["descricao_cfop"] = obter_descricao_cfop(linha.get("produto_cfop"))
+    return linha
 
 
 
@@ -398,13 +423,7 @@ def iterar_xmls(pasta: Path) -> Iterable[Path]:
 
 def normalizar_dataframe_para_saida(df: pd.DataFrame) -> pd.DataFrame:
     if "produto_cfop" in df.columns:
-        mapa_cfop = carregar_mapa_cfop()
-        df["descricao_cfop"] = (
-            df["produto_cfop"]
-            .map(normalizar_cfop)
-            .map(mapa_cfop)
-            .fillna("")
-        )
+        df["descricao_cfop"] = df["produto_cfop"].map(obter_descricao_cfop).fillna("")
 
     for coluna in NUMERIC_COLUMNS:
         if coluna in df.columns:
