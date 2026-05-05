@@ -4,6 +4,11 @@ from datetime import timedelta
 
 import streamlit as st
 
+from google_sheets_logger import (
+    GoogleSheetsLoggerError,
+    logging_habilitado,
+    registrar_execucao_google_sheets,
+)
 from streamlit_pipeline import ExtractionError, RarSupportError, executar_pipeline
 
 
@@ -50,6 +55,7 @@ metricas[4].metric("Tempo previsto", "--")
 
 if processar and uploaded_file is not None:
     erros_placeholder = st.empty()
+    auditoria_placeholder = st.empty()
 
     def atualizar_status(payload: dict) -> None:
         fase = payload.get("fase")
@@ -100,6 +106,27 @@ if processar and uploaded_file is not None:
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             type="primary",
         )
+
+        if logging_habilitado():
+            try:
+                registros_inseridos = registrar_execucao_google_sheets(
+                    resumo,
+                    resumo.get("destinatarios_resumo", []),
+                )
+                print(
+                    "Registro de auditoria salvo no Google Sheets. "
+                    f"Execucao={resumo.get('id_execucao', '')} Linhas={registros_inseridos}"
+                )
+            except GoogleSheetsLoggerError as exc:
+                print(f"Falha de configuracao no Google Sheets: {exc}")
+                auditoria_placeholder.warning(
+                    "Processamento concluido, mas houve uma falha no registro interno da auditoria."
+                )
+            except Exception as exc:
+                print(f"Falha ao registrar auditoria no Google Sheets: {exc}")
+                auditoria_placeholder.warning(
+                    "Processamento concluido, mas houve uma falha no registro interno da auditoria."
+                )
 
         if resumo.get("erros_por_tipo"):
             erros_placeholder.markdown("### Resumo de erros")

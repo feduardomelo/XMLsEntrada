@@ -8,6 +8,7 @@ import zipfile
 from collections import Counter, deque
 from pathlib import Path
 from typing import Callable
+from uuid import uuid4
 
 from openpyxl import Workbook
 
@@ -173,6 +174,7 @@ def processar_xmls_para_excel(
     linhas_geradas = 0
     erros = 0
     erros_por_tipo: Counter[str] = Counter()
+    destinatarios_agregados: dict[tuple[str, str, str], dict[str, object]] = {}
     inicio = time.time()
     total_xmls = len(xml_paths)
 
@@ -182,6 +184,35 @@ def processar_xmls_para_excel(
             linha = enriquecer_linha_com_cfop(linha)
             ws.append(linha_para_excel(linha))
             linhas_geradas += 1
+
+            chave_destinatario = (
+                str(linha.get("dest_cnpj", "") or "").strip(),
+                str(linha.get("dest_nome", "") or "").strip(),
+                str(linha.get("dest_fantasia", "") or "").strip(),
+            )
+            if any(chave_destinatario):
+                destinatario = destinatarios_agregados.setdefault(
+                    chave_destinatario,
+                    {
+                        "dest_cnpj": chave_destinatario[0],
+                        "dest_nome": chave_destinatario[1],
+                        "dest_fantasia": chave_destinatario[2],
+                        "quantidade_linhas_destinatario": 0,
+                        "nota_ids": set(),
+                    },
+                )
+                destinatario["quantidade_linhas_destinatario"] = int(
+                    destinatario["quantidade_linhas_destinatario"]
+                ) + 1
+                nota_id = str(
+                    linha.get("nota_id")
+                    or linha.get("nota_chave_protocolo")
+                    or linha.get("nota_numero")
+                    or ""
+                ).strip()
+                if nota_id:
+                    destinatario["nota_ids"].add(nota_id)
+
             if linha.get("erro_xml"):
                 erros += 1
                 erros_por_tipo[str(linha.get("erro_xml"))] += 1
@@ -203,6 +234,16 @@ def processar_xmls_para_excel(
             )
 
     wb.save(excel_path)
+    destinatarios_resumo = [
+        {
+            "dest_cnpj": dados["dest_cnpj"],
+            "dest_nome": dados["dest_nome"],
+            "dest_fantasia": dados["dest_fantasia"],
+            "quantidade_linhas_destinatario": int(dados["quantidade_linhas_destinatario"]),
+            "quantidade_notas_destinatario": len(dados["nota_ids"]),
+        }
+        for dados in destinatarios_agregados.values()
+    ]
     return {
         "xmls_totais": total_xmls,
         "linhas_geradas": linhas_geradas,
@@ -210,6 +251,7 @@ def processar_xmls_para_excel(
         "erros_por_tipo": dict(erros_por_tipo),
         "tempo_total": time.time() - inicio,
         "excel_path": excel_path,
+        "destinatarios_resumo": destinatarios_resumo,
     }
 
 
@@ -225,8 +267,10 @@ def executar_pipeline(uploaded_file, status_callback: StatusCallback | None = No
 
         excel_path = workspace_dir / "resultado.xlsx"
         resumo = processar_xmls_para_excel(xml_paths, excel_path, status_callback)
+        resumo["id_execucao"] = uuid4().hex
         resumo["xmls_descobertos"] = len(xml_paths)
         resumo["nome_excel"] = f"extracao_xmls_{Path(uploaded_file.name).stem}.xlsx"
+        resumo["arquivo_enviado"] = uploaded_file.name
         resumo["excel_path"] = excel_path
         resumo["arquivo_excel_bytes"] = excel_path.read_bytes()
         return resumo

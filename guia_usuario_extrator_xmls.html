@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Guia do Usuario - Extrator de XMLs</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      color: #1f2937;
+      margin: 40px;
+      line-height: 1.45;
+    }
+    h1, h2 {
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 26px;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 8px;
+    }
+    h2 {
+      font-size: 18px;
+      margin-top: 24px;
+    }
+    p, li {
+      font-size: 12px;
+    }
+    ul, ol {
+      padding-left: 20px;
+    }
+    .box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+    .warn {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+    }
+    .footer {
+      margin-top: 32px;
+      font-size: 11px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <h1>Extrator de XMLs - NFs Entrada</h1>
+  <p>Este documento resume a funcionalidade do sistema e orienta o usuario sobre a forma correta de utilizacao.</p>
+
+  <h2>Finalidade</h2>
+  <p>O sistema foi desenvolvido para receber um arquivo compactado contendo XMLs de notas fiscais de entrada, localizar os arquivos XML em pastas e subpastas, extrair os dados fiscais e gerar um arquivo Excel para analise.</p>
+
+  <h2>O que o sistema faz</h2>
+  <ul>
+    <li>Recebe um arquivo compactado enviado pelo usuario.</li>
+    <li>Descompacta o conteudo e procura arquivos XML em toda a estrutura interna.</li>
+    <li>Identifica XMLs de NF-e e extrai os dados fiscais relevantes.</li>
+    <li>Gera uma base em Excel com uma linha por item da nota fiscal.</li>
+    <li>Inclui dados da nota, emitente, destinatario, produto, CFOP e informacoes de ICMS e ICMS ST.</li>
+    <li>Disponibiliza uma pagina com o dicionario de dados para consulta dos campos exportados.</li>
+  </ul>
+
+  <h2>Informacoes extraidas</h2>
+  <ul>
+    <li>Nome do arquivo de origem.</li>
+    <li>Identificacao da nota fiscal.</li>
+    <li>Dados do emitente e do destinatario.</li>
+    <li>Dados do produto, incluindo EAN, NCM e CFOP.</li>
+    <li>Descricao do CFOP.</li>
+    <li>Campos de ICMS e ICMS ST, com foco em base de calculo, aliquotas e valores.</li>
+    <li>Indicadores de erro quando algum XML nao pode ser interpretado corretamente.</li>
+  </ul>
+
+  <h2>Como usar</h2>
+  <ol>
+    <li>Acesse a aplicacao.</li>
+    <li>Na tela inicial, selecione o arquivo compactado.</li>
+    <li>Clique em <strong>Processar arquivo</strong>.</li>
+    <li>Acompanhe os indicadores de progresso, tempo decorrido, previsao, quantidade de XMLs lidos, linhas geradas e erros encontrados.</li>
+    <li>Ao final, clique no botao para baixar o Excel.</li>
+    <li>Se necessario, consulte a pagina <strong>Dicionario de Dados</strong> para entender o significado de cada coluna.</li>
+  </ol>
+
+  <div class="box warn">
+    <strong>Importante:</strong> o arquivo compactado enviado para o sistema deve ser <strong>somente do tipo .zip</strong>. Para garantir o funcionamento correto da aplicacao, converta previamente arquivos .rar para .zip antes do envio.
+  </div>
+
+  <h2>Boas praticas</h2>
+  <ul>
+    <li>Compacte apenas os XMLs e suas pastas relacionadas ao processamento desejado.</li>
+    <li>Evite incluir arquivos desnecessarios no .zip.</li>
+    <li>Verifique se os XMLs pertencem ao conjunto correto de notas fiscais de entrada.</li>
+    <li>Em caso de erros, consulte o resumo exibido na tela e valide se o arquivo contem XMLs de NF-e validos.</li>
+  </ul>
+
+  <h2>Resultado esperado</h2>
+  <p>Ao final do processamento, o usuario recebera um arquivo Excel com a base consolidada para analise fiscal, incluindo os dados mais relevantes para avaliacao de ICMS ST em notas de entrada.</p>
+
+  <div class="footer">
+    Documento resumido para distribuicao aos usuarios finais.
+  </div>
+</body>
+</html>
